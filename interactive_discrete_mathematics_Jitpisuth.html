@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discrete Math Interactive: เซตและการดำเนินการของเซต</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt, Sarabun & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+    }
+    .math-font {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .interactive-btn {
+      transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .interactive-btn:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+    }
+    .interactive-btn:active:not(:disabled) {
+      transform: translateY(0px) scale(0.98);
+    }
+    .interactive-card {
+      transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+    }
+    .interactive-card:hover {
+      transform: translateY(-3px);
+    }
+    .venn-region,
+    .sim-region {
+      cursor: pointer;
+      transition: fill 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+    .venn-region:hover,
+    .sim-region:hover {
+      filter: brightness(1.12);
+    }
+
+    /* Custom Scrollbar Matching Dark & Light Theme */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+    html.dark * {
+      scrollbar-color: #334155 transparent;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(99, 102, 241, 0.75);
+    }
+
+    html.dark ::-webkit-scrollbar-thumb {
+      background-color: rgba(51, 65, 85, 0.85);
+    }
+    html.dark ::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(34, 211, 238, 0.7);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-[#0B1120]/85 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white font-bold math-font flex items-center justify-center shadow-md shadow-indigo-500/25">
+          { }
+        </div>
+        <div>
+          <span class="font-bold text-sm sm:text-base text-slate-900 dark:text-white block leading-tight">Discrete Mathematics</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">เซตและการดำเนินการของเซต</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 text-sm font-medium">
+        <a href="#part1" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition">1. แรงจูงใจ & CS</a>
+        <a href="#part2" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition">2. สัญลักษณ์ & แผนภาพ</a>
+        <a href="#part3" class="px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition">3. ออกแบบเซตจำลอง</a>
+      </nav>
+
+      <button id="themeToggle" type="button"
+        class="interactive-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-2">
+        <span id="themeIcon">☀️</span>
+        <span id="themeText">โหมดสว่าง</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden border-b border-slate-200 dark:border-slate-800/80 bg-gradient-to-b from-indigo-50/70 via-white to-slate-50 dark:from-[#111827] dark:via-[#0B1120] dark:to-[#0B1120]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <div class="max-w-3xl space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-700/60 text-indigo-700 dark:text-cyan-300 text-xs font-semibold">
+          <span>🚀</span> สื่อการสอนเชิงโต้ตอบ (Interactive Learning) • คณิตศาสตร์คอมพิวเตอร์
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+          ทำไมโปรแกรมเมอร์และ AI <br class="hidden sm:inline" />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400">ต้องเริ่มต้นที่เรื่อง "เซต" (Sets)?</span>
+        </h1>
+        <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg leading-relaxed">
+          สำรวจความหมายที่แท้จริงของกลุ่มข้อมูลที่ชัดเจน เรียนรู้สัญลักษณ์พื้นฐานผ่านแผนภาพเวนน์-ออยเลอร์แบบโต้ตอบ และทดลองสร้างเซตในแบบของคุณเองพร้อมจำลองผลลัพธ์แบบเรียลไทม์
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="#part1" class="interactive-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-md shadow-indigo-500/25">
+            เริ่มกิจกรรมอุ่นเครื่อง ↓
+          </a>
+          <a href="#part3" class="interactive-btn px-5 py-2.5 rounded-xl bg-white dark:bg-[#1E293B] hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-700">
+            ไปที่ห้องจำลองเซต 🎨
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+    <!-- ===================================================================== -->
+    <!-- PART 1: MOTIVATION & CS CONNECTION -->
+    <!-- ===================================================================== -->
+    <section id="part1" class="scroll-mt-20 space-y-8">
+      <div class="border-l-4 border-amber-500 pl-4">
+        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">ส่วนที่ 1 : Motivation & Computer Science Connection</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
+          จุดเริ่มต้นของโลกดิจิทัล: จากความชัดเจนสู่การประมวลผล
+        </h2>
+        <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-1">
+          ลองทดสอบความเข้าใจว่ากลุ่มข้อมูลแบบใดที่คอมพิวเตอร์สามารถนำไปประมวลผลได้จริง
+        </p>
+      </div>
+
+      <!-- 1.1 Interactive Well-Defined Check (16 Question Bank -> Random 8 Questions) -->
+      <div class="bg-white dark:bg-[#111827] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-bold border border-amber-300/60 dark:border-amber-700/60">กิจกรรมอุ่นเครื่อง (8 ข้อ)</span>
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">ทำไมคอมพิวเตอร์ถึงเกลียดความคลุมเครือ? (Well-Defined Check)</h3>
+            </div>
+            <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-1">
+              เลือกคำตอบให้ครบทั้ง <strong>8 ข้อ</strong> แล้วกดปุ่ม <strong>"ตรวจคำตอบ / เช็คคะแนน"</strong> เพื่อดูเฉลยและเหตุผล (เกณฑ์ผ่าน 5/8 คะแนน)
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start lg:self-center">
+            <span id="quizScoreBadge" class="px-3.5 py-2 rounded-xl bg-indigo-50 dark:bg-[#1E293B] text-indigo-700 dark:text-cyan-300 font-semibold text-sm border border-indigo-200 dark:border-indigo-500/40">
+              ตอบแล้ว: 0 / 8 ข้อ
+            </span>
+            <button type="button" id="btnCheckQuiz" onclick="submitWellDefinedQuiz()"
+              class="interactive-btn px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20">
+              ✅ ตรวจคำตอบ / เช็คคะแนน
+            </button>
+            <button type="button" onclick="resetWellDefinedQuiz()"
+              class="interactive-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-[#1E293B] hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+              🔄 ทำใหม่
+            </button>
+          </div>
+        </div>
+
+        <!-- Score Summary Banner (Shown after submitting) -->
+        <div id="quizSummaryBanner" class="hidden rounded-2xl p-4 sm:p-5 border transition-all">
+          <!-- Rendered by JS after grading -->
+        </div>
+
+        <div id="wellDefinedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Bottom Action Bar for Convenience -->
+        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="submitWellDefinedQuiz()"
+            class="interactive-btn px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-500/20">
+            ✅ ตรวจคำตอบ / เช็คคะแนน
+          </button>
+          <button type="button" onclick="resetWellDefinedQuiz()"
+            class="interactive-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-[#1E293B] hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            🔄 ทำใหม่
+          </button>
+        </div>
+
+        <!-- Takeaway Message Box -->
+        <div class="rounded-2xl bg-indigo-50/80 dark:bg-[#1E293B]/80 border border-indigo-200/80 dark:border-indigo-500/30 p-4 sm:p-5 flex items-start gap-3.5">
+          <div class="text-2xl mt-0.5">💡</div>
+          <div class="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+            <strong class="text-indigo-700 dark:text-cyan-300">บทสรุปสำหรับสายคอมพิวเตอร์:</strong> ในฐานข้อมูลหรือการเขียนโปรแกรม เงื่อนไข <span class="math-font font-semibold">if (condition)</span> ต้องตอบได้ชัดเจนว่า <span class="math-font text-emerald-600 dark:text-emerald-400 font-bold">True (∈)</span> หรือ <span class="math-font text-rose-600 dark:text-rose-400 font-bold">False (∉)</span> เท่านั้น กลุ่มข้อมูลที่มีเกณฑ์ชัดเจนแบบนี้จึงถูกนิยามเป็น <strong>"เซต (Well-defined Collection)"</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 Timeline: History -> Tech -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">เส้นทางวิวัฒนาการ: จากกระดาษทดสู่ชิป CPU และ AI</h3>
+            <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base">ชี้หรือคลิกที่การ์ดแต่ละยุคเพื่อดูว่าแนวคิดเรื่องเซตถูกส่งต่อและสร้างเทคโนโลยีอะไรขึ้นมาบ้าง</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- Card 1 -->
+          <div class="interactive-card group bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold math-font">ค.ศ. 1874</span>
+                <span class="text-xl">♾️</span>
+              </div>
+              <h4 class="font-bold text-base text-slate-900 dark:text-white">เกออร์ก คันทอร์</h4>
+              <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium mb-2">ผู้ก่อตั้งทฤษฎีเซตสมัยใหม่</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                วางรากฐานการจัดกลุ่มวัตถุและพิสูจน์ขนาดของ "อนันต์" จนคณิตศาสตร์ทุกแขนงมีภาษากลางที่แม่นยำร่วมกัน
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              ผลลัพธ์: โครงสร้างข้อมูล <span class="math-font text-indigo-600 dark:text-indigo-400">Set { }</span>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="interactive-card group bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 dark:hover:border-cyan-400 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 text-xs font-bold math-font">ศตวรรษที่ 19</span>
+                <span class="text-xl">⚖️</span>
+              </div>
+              <h4 class="font-bold text-base text-slate-900 dark:text-white">จอร์จ บูล & เดอ มอร์แกน</h4>
+              <p class="text-xs text-cyan-600 dark:text-cyan-400 font-medium mb-2">พีชคณิตบูลีนและกฎการกระจาย</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                เชื่อมโยงการยูเนียน อินเตอร์เซกชัน และคอมพลีเมนต์ เข้ากับตรรกศาสตร์ (AND, OR, NOT) และกฎ <span class="math-font">(A∪B)' = A'∩B'</span>
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              ผลลัพธ์: ตรรกะ <span class="math-font text-cyan-600 dark:text-cyan-400">Boolean True/False</span>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="interactive-card group bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-400 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold math-font">ค.ศ. 1937</span>
+                <span class="text-xl">🔌</span>
+              </div>
+              <h4 class="font-bold text-base text-slate-900 dark:text-white">คลอดด์ แชนนอน</h4>
+              <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mb-2">บิดาแห่งทฤษฎีสารสนเทศ</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                นำพีชคณิตบูลีนและตรรกะของเซตไปออกแบบวงจรสวิตช์ไฟฟ้า เกิดเป็น <strong>Logic Gates</strong> ในชิปประมวลผล
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              ผลลัพธ์: ชิป <span class="math-font text-emerald-600 dark:text-emerald-400">CPU (AND/OR/NOT Gate)</span>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="interactive-card group bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-amber-500 dark:hover:border-amber-400 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-xs font-bold math-font">ค.ศ. 1970</span>
+                <span class="text-xl">🗄️</span>
+              </div>
+              <h4 class="font-bold text-base text-slate-900 dark:text-white">เอ็ดการ์ เอฟ. คอดด์</h4>
+              <p class="text-xs text-amber-600 dark:text-amber-400 font-medium mb-2">ฐานข้อมูลเชิงสัมพันธ์ (RDBMS)</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                ประยุกต์ทฤษฎีเซตสร้าง <strong>Relational Algebra</strong> กลายเป็นภาษา SQL ที่ธนาคารและแอปทั่วโลกใช้จัดการข้อมูล
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              ผลลัพธ์: คำสั่ง <span class="math-font text-amber-600 dark:text-amber-400">SQL UNION / INTERSECT</span>
+            </div>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="interactive-card group bg-white dark:bg-[#111827] rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-rose-500 dark:hover:border-rose-400 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-bold math-font">ยุคปัจจุบัน</span>
+                <span class="text-xl">🎬</span>
+              </div>
+              <h4 class="font-bold text-base text-slate-900 dark:text-white">AI & Recommendation</h4>
+              <p class="text-xs text-rose-600 dark:text-rose-400 font-medium mb-2">Netflix / Spotify / Social Media</p>
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                วัดความใจตรงกันของผู้ใช้ด้วย <strong>Jaccard Similarity</strong> จากสัดส่วน <span class="math-font font-semibold">n(A∩B) / n(A∪B)</span> เพื่อแนะนำหนังและเพลง
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
+              ผลลัพธ์: ระบบแนะนำคอนเทนต์อัจฉริยะ
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PART 2: INTERACTIVE SYMBOLS & VENN-EULER EXPLORER -->
+    <!-- ===================================================================== -->
+    <section id="part2" class="scroll-mt-20 space-y-8">
+      <div class="border-l-4 border-indigo-500 pl-4">
+        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">ส่วนที่ 2 : Basic Symbols & Visual Logic</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
+          เรียนรู้เครื่องหมายพื้นฐานและสำรวจแผนภาพเวนน์-ออยเลอร์
+        </h2>
+        <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-1">
+          คลิกที่การ์ดสัญลักษณ์เพื่อดูความหมาย และทดลองกดปุ่มหรือคลิกบนแผนภาพด้านล่างเพื่อดูพื้นที่แรเงาและจุดเชื่อมโยงคอมพิวเตอร์
+        </p>
+      </div>
+
+      <!-- 2.1 Interactive Symbols Cards -->
+      <div class="bg-white dark:bg-[#111827] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
+        <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <span>🔤</span> ตารางสัญลักษณ์พื้นฐานของเซต (คลิกเพื่อดูตัวอย่างและรายละเอียด)
+        </h3>
+
+        <div id="symbolCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Symbol Detail Panel -->
+        <div id="symbolDetailBox" class="rounded-2xl bg-slate-50 dark:bg-[#1E293B]/80 border border-slate-200 dark:border-slate-700 p-5 transition-all">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- 2.2 Interactive Venn-Euler Explorer -->
+      <div class="bg-white dark:bg-[#111827] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>🎛️</span> ห้องทดลองแผนภาพเวนน์-ออยเลอร์ (Interactive Venn-Euler Explorer)
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400">
+              กดเลือกการดำเนินการด้านล่าง <strong>หรือคลิกที่พื้นที่บนแผนภาพ SVG โดยตรง</strong> เพื่อสำรวจความหมาย
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800 self-start">
+            👆 คลิกพื้นที่บนวงกลมเพื่อโต้ตอบได้
+          </span>
+        </div>
+
+        <!-- Operation Selector Buttons -->
+        <div id="opButtonsContainer" class="flex flex-wrap gap-2">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Main Explorer Layout: SVG Left, Explanation & CS Connection Right -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Interactive SVG Canvas -->
+          <div class="lg:col-span-6 bg-slate-50 dark:bg-[#0B1120] rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 flex flex-col items-center">
+            <svg id="explorerSvg" viewBox="0 0 460 290" class="w-full max-w-lg h-auto select-none">
+              <defs>
+                <!-- Clip paths for exact regions -->
+                <clipPath id="clipA">
+                  <circle cx="185" cy="150" r="85" />
+                </clipPath>
+                <clipPath id="clipB">
+                  <circle cx="275" cy="150" r="85" />
+                </clipPath>
+              </defs>
+
+              <!-- Universal Set U (Outside region) -->
+              <rect id="reg-outside" x="12" y="12" width="436" height="266" rx="18"
+                class="venn-region fill-slate-100 dark:fill-slate-900 stroke-slate-400 dark:stroke-slate-600" stroke-width="2.5"
+                onclick="selectExplorerRegion('outside')" />
+
+              <!-- Label U -->
+              <text x="28" y="40" class="math-font font-bold text-base fill-slate-700 dark:fill-slate-300 pointer-events-none">U (เอกภพสัมพัทธ์)</text>
+
+              <!-- Standard 2-Circle Group -->
+              <g id="group-overlapping">
+                <!-- Left Only (A - B) -->
+                <circle id="reg-onlyA" cx="185" cy="150" r="85"
+                  class="venn-region fill-white dark:fill-slate-800"
+                  onclick="selectExplorerRegion('onlyA')" />
+
+                <!-- Right Only (B - A) -->
+                <circle id="reg-onlyB" cx="275" cy="150" r="85"
+                  class="venn-region fill-white dark:fill-slate-800"
+                  onclick="selectExplorerRegion('onlyB')" />
+
+                <!-- Intersection (A ∩ B) clipped -->
+                <g clip-path="url(#clipA)">
+                  <circle id="reg-both" cx="275" cy="150" r="85"
+                    class="venn-region fill-white dark:fill-slate-800"
+                    onclick="selectExplorerRegion('both')" />
+                </g>
+
+                <!-- Circle Outlines (Pointer events none so clicks pass to exact regions) -->
+                <circle cx="185" cy="150" r="85" fill="none" stroke="#4f46e5" stroke-width="3" class="pointer-events-none" />
+                <circle cx="275" cy="150" r="85" fill="none" stroke="#0891b2" stroke-width="3" class="pointer-events-none" />
+
+                <!-- Labels -->
+                <text x="145" y="155" text-anchor="middle" class="math-font font-bold text-lg fill-indigo-700 dark:fill-indigo-300 pointer-events-none">A - B</text>
+                <text x="230" y="155" text-anchor="middle" class="math-font font-bold text-base fill-slate-800 dark:fill-white pointer-events-none">A ∩ B</text>
+                <text x="315" y="155" text-anchor="middle" class="math-font font-bold text-lg fill-cyan-700 dark:fill-cyan-300 pointer-events-none">B - A</text>
+                <text x="395" y="258" text-anchor="end" class="math-font font-semibold text-sm fill-slate-500 dark:fill-slate-400 pointer-events-none">(A ∪ B)'</text>
+
+                <text x="130" y="58" text-anchor="middle" class="math-font font-bold text-lg fill-indigo-600 dark:fill-indigo-400 pointer-events-none">เซต A</text>
+                <text x="330" y="58" text-anchor="middle" class="math-font font-bold text-lg fill-cyan-600 dark:fill-cyan-400 pointer-events-none">เซต B</text>
+              </g>
+
+              <!-- Disjoint Group (Shown only when Disjoint Sets selected) -->
+              <g id="group-disjoint" class="hidden">
+                <circle cx="145" cy="155" r="70" class="fill-indigo-100 dark:fill-indigo-950/70 stroke-indigo-600" stroke-width="3" />
+                <circle cx="315" cy="155" r="70" class="fill-cyan-100 dark:fill-cyan-950/70 stroke-cyan-600" stroke-width="3" />
+                <text x="145" y="160" text-anchor="middle" class="math-font font-bold text-xl fill-indigo-700 dark:fill-indigo-300">เซต A</text>
+                <text x="315" y="160" text-anchor="middle" class="math-font font-bold text-xl fill-cyan-700 dark:fill-cyan-300">เซต B</text>
+                <text x="230" y="255" text-anchor="middle" class="math-font font-bold text-sm fill-rose-600 dark:fill-rose-400">ไม่มีส่วนซ้อนทับกัน (A ∩ B = ∅)</text>
+              </g>
+            </svg>
+            <div class="mt-3 flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-indigo-500 inline-block"></span> พื้นที่ผลลัพธ์ที่เลือก</span>
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded border border-slate-400 bg-white dark:bg-slate-800 inline-block"></span> พื้นที่นอกเงื่อนไข</span>
+            </div>
+          </div>
+
+          <!-- Operation Details & CS Connection -->
+          <div id="explorerInfoPanel" class="lg:col-span-6 space-y-4">
+            <!-- Rendered dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PART 3: CUSTOM SET DESIGNER & VENN-EULER SIMULATOR -->
+    <!-- ===================================================================== -->
+    <section id="part3" class="scroll-mt-20 space-y-8">
+      <div class="border-l-4 border-cyan-500 pl-4">
+        <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">ส่วนที่ 3 : Interactive Playground & Simulator</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">
+          ห้องออกแบบและจำลองเซตของคุณเอง (Custom Set Designer)
+        </h2>
+        <p class="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-1">
+          กำหนดตัวแปรและสมาชิกในแบบของคุณ แล้วกดปุ่มแสดงผลเพื่อดูการจัดวางสมาชิกจริงลงในแผนภาพเวนน์-ออยเลอร์ พร้อมคำนวณนิพจน์เซตอัตโนมัติ
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-[#111827] rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-lg space-y-6">
+        
+        <!-- Top Controls: Mode Switch & Presets -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+          <!-- 2-Set vs 3-Set Mode Switch -->
+          <div class="flex items-center gap-2 bg-slate-100 dark:bg-[#1E293B] p-1.5 rounded-2xl self-start border border-slate-200 dark:border-slate-700/70">
+            <button id="btnMode2" type="button" onclick="setSimulatorMode(2)"
+              class="interactive-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow">
+              🔵 โหมด 2 เซต (A, B)
+            </button>
+            <button id="btnMode3" type="button" onclick="setSimulatorMode(3)"
+              class="interactive-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700">
+              🟣 โหมด 3 เซต (A, B, C)
+            </button>
+          </div>
+
+          <!-- Presets Bar -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">ตัวอย่างสำเร็จรูป:</span>
+            <button type="button" onclick="loadPreset('basic')"
+              class="interactive-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-[#1E293B] hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+              1️⃣ ตัวเลขพื้นฐาน (1-10)
+            </button>
+            <button type="button" onclick="loadPreset('it_skills')"
+              class="interactive-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-[#1E293B] hover:bg-cyan-100 dark:hover:bg-cyan-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+              2️⃣ ทักษะนักศึกษา IT (Python/SQL)
+            </button>
+            <button type="button" onclick="loadPreset('netflix')"
+              class="interactive-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-[#1E293B] hover:bg-rose-100 dark:hover:bg-rose-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+              3️⃣ AI แนะนำหนัง (Netflix)
+            </button>
+            <button type="button" onclick="loadPreset('three_sets')"
+              class="interactive-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-[#1E293B] hover:bg-purple-100 dark:hover:bg-purple-900/50 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+              4️⃣ ท้าทาย 3 ทักษะโปรแกรมมิ่ง (A, B, C)
+            </button>
+          </div>
+        </div>
+
+        <!-- Input Form Grid -->
+        <div class="space-y-5">
+          <!-- Universal Set U Input -->
+          <div class="bg-slate-50 dark:bg-[#1E293B]/60 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <label for="inputU" class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 text-sm sm:text-base">
+                <span class="px-2 py-0.5 rounded bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 math-font text-xs">U</span>
+                เอกภพสัมพัทธ์ (Universal Set) — คั่นสมาชิกด้วยเครื่องหมายจุลภาค (,)
+              </label>
+              <button type="button" onclick="autoSyncUniversalSet()"
+                class="interactive-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-800/70 border border-amber-300 dark:border-amber-700 self-start sm:self-auto">
+                ✨ รวมสมาชิกทั้งหมดเข้า U อัตโนมัติ
+              </button>
+            </div>
+            <input id="inputU" type="text" value="1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
+              placeholder="เช่น 1, 2, 3, 4, 5, 6, 7, 8, 9, 10"
+              class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none math-font text-sm sm:text-base transition" />
+            <div id="uWarningBanner" class="hidden text-xs sm:text-sm text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 px-3.5 py-2 rounded-xl flex items-center justify-between gap-2">
+              <span id="uWarningText"></span>
+              <button type="button" onclick="autoSyncUniversalSet()" class="underline font-bold whitespace-nowrap hover:text-amber-200">เพิ่มเข้า U ทันที</button>
+            </div>
+          </div>
+
+          <!-- Sets A, B, (C) Inputs -->
+          <div id="setsInputGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Set A -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-800/60 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold math-font flex items-center justify-center text-sm">A</span>
+                <input id="nameA" type="text" value="เซต A" placeholder="ตั้งชื่อเซต A (เช่น Python)"
+                  class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 text-sm font-semibold focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label for="inputA" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">สมาชิกของเซต A (ตัดตัวซ้ำให้อัตโนมัติ)</label>
+                <input id="inputA" type="text" value="1, 2, 3, 4, 5"
+                  placeholder="เช่น 1, 2, 3, 4, 5"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 focus:ring-2 focus:ring-indigo-500 outline-none math-font text-sm sm:text-base" />
+              </div>
+            </div>
+
+            <!-- Set B -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-cyan-50/50 dark:bg-cyan-950/25 border border-cyan-200 dark:border-cyan-800/60 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-cyan-600 text-white font-bold math-font flex items-center justify-center text-sm">B</span>
+                <input id="nameB" type="text" value="เซต B" placeholder="ตั้งชื่อเซต B (เช่น SQL)"
+                  class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-cyan-200 dark:border-cyan-800 text-sm font-semibold focus:ring-2 focus:ring-cyan-500 outline-none" />
+              </div>
+              <div>
+                <label for="inputB" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">สมาชิกของเซต B (ตัดตัวซ้ำให้อัตโนมัติ)</label>
+                <input id="inputB" type="text" value="4, 5, 6, 7, 8"
+                  placeholder="เช่น 4, 5, 6, 7, 8"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-cyan-200 dark:border-cyan-800 focus:ring-2 focus:ring-cyan-500 outline-none math-font text-sm sm:text-base" />
+              </div>
+            </div>
+
+            <!-- Set C (Visible in 3-set mode) -->
+            <div id="boxInputC" class="hidden p-4 sm:p-5 rounded-2xl bg-purple-50/50 dark:bg-purple-950/25 border border-purple-200 dark:border-purple-800/60 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-600 text-white font-bold math-font flex items-center justify-center text-sm">C</span>
+                <input id="nameC" type="text" value="เซต C" placeholder="ตั้งชื่อเซต C (เช่น Java)"
+                  class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 text-sm font-semibold focus:ring-2 focus:ring-purple-500 outline-none" />
+              </div>
+              <div>
+                <label for="inputC" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">สมาชิกของเซต C (ตัดตัวซ้ำให้อัตโนมัติ)</label>
+                <input id="inputC" type="text" value="1, 3, 5, 7, 9"
+                  placeholder="เช่น 1, 3, 5, 7, 9"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 focus:ring-2 focus:ring-purple-500 outline-none math-font text-sm sm:text-base" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Render Action Button -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <button type="button" onclick="renderSimulator()"
+              class="interactive-btn w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-base sm:text-lg shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-2.5">
+              <span>🎨</span>
+              <span>แสดงผลและจำลองแผนภาพ (Render Venn Diagram)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Jaccard Similarity Banner (Shown for Netflix preset or 2-set comparison) -->
+        <div id="jaccardBanner" class="hidden rounded-2xl bg-gradient-to-r from-rose-500/10 via-indigo-500/10 to-cyan-500/10 border border-indigo-200 dark:border-indigo-800 p-4 sm:p-5">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- SIMULATION OUTPUT AREA -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 pt-4 border-t border-slate-200 dark:border-slate-800">
+          
+          <!-- Left: Simulated SVG Diagram -->
+          <div class="xl:col-span-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                <span>🖼️</span> แผนภาพเวนน์-ออยเลอร์จำลอง (แสดงสมาชิกจริง)
+              </h3>
+              <button type="button" onclick="clearHighlight()"
+                class="interactive-btn text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#1E293B] hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                ล้างไฮไลต์พื้นที่
+              </button>
+            </div>
+
+            <div class="bg-slate-50 dark:bg-[#0B1120] rounded-2xl p-3 sm:p-4 border border-slate-200 dark:border-slate-800">
+              <div id="simSvgContainer" class="w-full flex justify-center">
+                <!-- Dynamic SVG rendered here -->
+              </div>
+              <div id="activeHighlightLabel" class="mt-2 text-center text-xs sm:text-sm font-medium text-indigo-600 dark:text-indigo-400 min-h-[1.5rem]">
+                คลิกที่การ์ดผลลัพธ์ด้านขวาเพื่อไฮไลต์พื้นที่คำตอบบนแผนภาพ
+              </div>
+            </div>
+
+            <!-- Custom Expression Tester -->
+            <div class="bg-slate-50 dark:bg-[#1E293B]/60 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>🧪</span> ทดลองพิมพ์นิพจน์เซตอิสระ (Custom Expression Tester)
+                </h4>
+                <span class="text-xs text-slate-500 dark:text-slate-400 math-font">รองรับ: U, ∪, n, ∩, -, ', ( )</span>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="customExprInput" type="text" value="(A - B) U (B - A)"
+                  placeholder="เช่น (A n B)' หรือ (A - B) U C"
+                  class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-slate-700 math-font text-sm sm:text-base focus:ring-2 focus:ring-indigo-500 outline-none transition" />
+                <button type="button" onclick="evaluateCustomExpression()"
+                  class="interactive-btn px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm whitespace-nowrap">
+                  คำนวณ & ไฮไลต์
+                </button>
+              </div>
+              <!-- Quick Expression Chips -->
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <span class="text-slate-500 dark:text-slate-400 self-center mr-1">ตัวอย่างสูตร:</span>
+                <button type="button" onclick="setExprAndRun('(A U B)\'')" class="interactive-btn px-2.5 py-1 rounded-lg bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-indigo-500 math-font">(A U B)'</button>
+                <button type="button" onclick="setExprAndRun('A\' n B\'')" class="interactive-btn px-2.5 py-1 rounded-lg bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-indigo-500 math-font">A' n B'</button>
+                <button type="button" onclick="setExprAndRun('(A - B) U (B - A)')" class="interactive-btn px-2.5 py-1 rounded-lg bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-indigo-500 math-font">(A - B) U (B - A)</button>
+                <button type="button" id="chipExpr3Set" onclick="setExprAndRun('(A n B) U C')" class="interactive-btn hidden px-2.5 py-1 rounded-lg bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-purple-500 math-font">(A n B) U C</button>
+                <button type="button" id="chipExpr3Set2" onclick="setExprAndRun('(A U B)\' n C')" class="interactive-btn hidden px-2.5 py-1 rounded-lg bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 hover:border-purple-500 math-font">(A U B)' n C</button>
+              </div>
+              <div id="customExprResult" class="hidden p-3.5 rounded-xl bg-white dark:bg-[#0B1120] border border-indigo-200 dark:border-indigo-800 text-sm space-y-1">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Summary Result Cards -->
+          <div class="xl:col-span-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                <span>📋</span> สรุปผลลัพธ์การดำเนินการ (คลิกการ์ดเพื่อไฮไลต์บนภาพ)
+              </h3>
+            </div>
+            <div id="resultsCardsGrid" class="custom-scrollbar grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[620px] overflow-y-auto p-3.5 rounded-2xl bg-slate-100/40 dark:bg-[#0B1120]/40 border border-slate-200/70 dark:border-slate-800/80">
+              <!-- Rendered dynamically by JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-8 mt-16 text-center text-sm text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="font-medium text-slate-700 dark:text-slate-300">สื่อการสอน Interactive วิชา Discrete Mathematics — เรื่อง เซตและการดำเนินการของเซต</p>
+      <p class="text-xs mt-1">ออกแบบเพื่อการเรียนรู้เชิงรุก (Active Learning) และการสาธิตในชั้นเรียน</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 0. THEME TOGGLE (DEFAULT DARK MODE)
+    // -----------------------------------------------------------------------
+    const themeToggleBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+
+    function updateThemeUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+      themeText.textContent = isDark ? 'โหมดสว่าง' : 'โหมดมืด';
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      updateThemeUI();
+    });
+
+    // -----------------------------------------------------------------------
+    // 1. PART 1: WELL-DEFINED INTERACTIVE QUIZ (16-QUESTION BANK -> 8 RANDOM)
+    // -----------------------------------------------------------------------
+    const wellDefinedQuestionBank = [
+      {
+        id: 1,
+        text: '“กลุ่มของอาหารอร่อยในโรงอาหารสวนปาล์ม”',
+        isSet: false,
+        explanation: 'ไม่เป็นเซต — คำว่า "อร่อย" ขึ้นอยู่กับความชอบส่วนบุคคล ไม่มีเกณฑ์มาตรฐานชี้ชัดว่าเมนูไหนอยู่หรือไม่อยู่ในกลุ่ม'
+      },
+      {
+        id: 2,
+        text: '“กลุ่มของเลขโดดในระบบเลขฐานสอง {0, 1}”',
+        isSet: true,
+        explanation: 'เป็นเซต — ระบุสมาชิกได้แน่นอน 100% คือ 0 และ 1 (n = 2) คอมพิวเตอร์ใช้เป็นฐานข้อมูลดิจิทัลทั้งหมด'
+      },
+      {
+        id: 3,
+        text: '“กลุ่มของภาษาคอมพิวเตอร์ที่เขียนง่ายที่สุด”',
+        isSet: false,
+        explanation: 'ไม่เป็นเซต — ความยากง่ายขึ้นอยู่กับประสบการณ์และความถนัดของแต่ละคน ไม่มีเกณฑ์ตัดสินที่ชัดเจน'
+      },
+      {
+        id: 4,
+        text: '“กลุ่มของจำนวนเฉพาะที่น้อยกว่า 20”',
+        isSet: true,
+        explanation: 'เป็นเซต — ตรวจสอบได้ชัดเจนตามนิยามคณิตศาสตร์ ได้แก่ {2, 3, 5, 7, 11, 13, 17, 19}'
+      },
+      {
+        id: 5,
+        text: '“กลุ่มของนักศึกษาในห้องที่เรียนเก่ง”',
+        isSet: false,
+        explanation: 'ไม่เป็นเซต — คำว่า "เรียนเก่ง" คลุมเครือ หากไม่กำหนดเกณฑ์ เช่น "เกรดเฉลี่ย 3.50 ขึ้นไป" โปรแกรมจะคัดกรองไม่ได้'
+      },
+      {
+        id: 6,
+        text: '“กลุ่มของชื่อวันในหนึ่งสัปดาห์”',
+        isSet: true,
+        explanation: 'เป็นเซต — มีสมาชิกแน่นอน 7 วัน ได้แก่ จันทร์, อังคาร, พุธ, พฤหัสบดี, ศุกร์, เสาร์, อาทิตย์'
+      },
+      {
+        id: 7,
+        text: '“กลุ่มของรหัสนักศึกษาที่ลงท้ายด้วยเลขคู่”',
+        isSet: true,
+        explanation: 'เป็นเซต — มีเกณฑ์ตรวจสอบชัดเจนด้วยตัวเลขหลักสุดท้าย (หารด้วย 2 ลงตัว) คอมพิวเตอร์ตรวจสอบ True/False ได้ทันที'
+      },
+      {
+        id: 8,
+        text: '“กลุ่มของแอปพลิเคชันที่ยอดเยี่ยมบนสมาร์ตโฟน”',
+        isSet: false,
+        explanation: 'ไม่เป็นเซต — คำว่า "ยอดเยี่ยม" เป็นความรู้สึกส่วนบุคคล ไม่สามารถเขียนเงื่อนไขคัดกรองแบบ True/False ได้'
+      },
+      {
+        id: 9,
+        text: '“กลุ่มของจำนวนเต็มที่อยู่ระหว่าง -3 และ 3”',
+        isSet: true,
+        explanation: 'เป็นเซต — ระบุสมาชิกได้ชัดเจนทุกตัวคือ {-2, -1, 0, 1, 2}'
+      },
+      {
+        id: 10,
+        text: '“กลุ่มของเพลงเพราะที่กำลังฮิตในตอนนี้”',
+        isSet: false,
+        explanation: 'ไม่เป็นเซต — คำว่า "เพราะ" เป็นรสนิยมส่วนบุคคล ไม่มีเกณฑ์ชี้วัดมาตรฐาน'
+      },
+      {
+        id: 11,
+        text: '“กลุ่มของไฟล์นามสกุล .pdf ในโฟลเดอร์งาน”',
+        isSet: true,
+        explanation: 'เป็นเซต — ระบบปฏิบัติการตรวจสอบนามสกุลไฟล์ (*.pdf) ได้อย่างแม่นยำว่าใช่หรือไม่ใช่'
+      },
+      {
+        id: 12,
+        text: '“กลุ่มของเกมออนไลน์ที่สนุก”',
+        isSet: false,
+        explanation: 'ไม่เป็นเซต — ความสนุกขึ้นอยู่กับความชอบของผู้เล่นแต่ละคน ไม่มีเกณฑ์ตัดสินที่ชัดเจน'
+      },
+      {
+        id: 13,
+        text: '“กลุ่มของจังหวัดในประเทศไทยที่มีคำว่า "บุรี" อยู่ในชื่อ”',
+        isSet: true,
+        explanation: 'เป็นเซต — ตรวจสอบชื่อจังหวัดได้อย่างชัดเจน เช่น ชลบุรี, นนทบุรี, บุรีรัมย์, สุพรรณบุรี ฯลฯ'
+      },
+      {
+        id: 14,
+        text: '“กลุ่มของอาจารย์ที่ใจดีที่สุดในคณะ”',
+        isSet: false,
+        explanation: 'ไม่เป็นเซต — คำว่า "ใจดีที่สุด" เป็นมุมมองเชิงความรู้สึกของนักศึกษาแต่ละคน'
+      },
+      {
+        id: 15,
+        text: '“กลุ่มของตัวประกอบที่เป็นจำนวนนับของ 12”',
+        isSet: true,
+        explanation: 'เป็นเซต — มีสมาชิกแน่นอน 6 ตัวคือ {1, 2, 3, 4, 6, 12}'
+      },
+      {
+        id: 16,
+        text: '“กลุ่มของร้านกาแฟบรรยากาศดีใกล้มหาวิทยาลัย”',
+        isSet: false,
+        explanation: 'ไม่เป็นเซต — คำว่า "บรรยากาศดี" เป็นความเห็นเชิงอัตวิสัย (Subjective) ที่แต่ละคนตัดสินต่างกัน'
+      }
+    ];
+
+    let activeQuizQuestions = [];
+    let quizAnswers = {};
+    let quizSubmitted = false;
+
+    // Fisher-Yates Shuffle to pick 8 random questions out of 16
+    function pickRandomQuestions(bank, count = 8) {
+      const copy = [...bank];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, count);
+    }
+
+    function renderWellDefinedQuiz() {
+      const grid = document.getElementById('wellDefinedGrid');
+      const summaryBanner = document.getElementById('quizSummaryBanner');
+      grid.innerHTML = '';
+
+      activeQuizQuestions.forEach((q, index) => {
+        const userChoice = quizAnswers[q.id];
+        const hasChosen = userChoice !== undefined;
+        const isCorrect = quizSubmitted && hasChosen && userChoice === q.isSet;
+        const isWrong = quizSubmitted && (!hasChosen || userChoice !== q.isSet);
+
+        const card = document.createElement('div');
+        card.className = `interactive-card p-5 rounded-2xl border ${
+          !quizSubmitted
+            ? hasChosen
+              ? 'bg-indigo-50/70 dark:bg-[#1E293B] border-indigo-400 dark:border-indigo-500/70'
+              : 'bg-slate-50/70 dark:bg-[#1E293B]/50 border-slate-200 dark:border-slate-800'
+            : isCorrect
+            ? 'bg-emerald-50/80 dark:bg-emerald-950/35 border-emerald-400 dark:border-emerald-600/80'
+            : 'bg-rose-50/80 dark:bg-rose-950/35 border-rose-400 dark:border-rose-600/80'
+        }`;
+
+        let statusBadge = '';
+        if (quizSubmitted) {
+          if (isCorrect) {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-bold whitespace-nowrap">✅ ถูกต้อง (+1)</span>`;
+          } else if (!hasChosen) {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-lg bg-amber-600 text-white text-xs font-bold whitespace-nowrap">⚠️ ยังไม่ได้ตอบ</span>`;
+          } else {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-bold whitespace-nowrap">❌ ตอบผิด</span>`;
+          }
+        }
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <span class="font-bold text-slate-900 dark:text-white text-base leading-snug">${index + 1}. ${q.text}</span>
+            ${statusBadge}
+          </div>
+          <div class="flex gap-2">
+            <button type="button" ${quizSubmitted ? 'disabled' : ''} onclick="answerWellDefined(${q.id}, true)"
+              class="interactive-btn flex-1 py-2 px-3 rounded-xl text-sm font-semibold border ${
+                !quizSubmitted
+                  ? userChoice === true
+                    ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-500/30'
+                    : 'bg-white dark:bg-[#0B1120] border-slate-300 dark:border-slate-700 hover:border-indigo-400 text-slate-700 dark:text-slate-200'
+                  : q.isSet
+                  ? 'bg-emerald-600 text-white border-emerald-500'
+                  : userChoice === true
+                  ? 'bg-rose-600 text-white border-rose-500'
+                  : 'bg-white/60 dark:bg-[#0B1120]/60 border-slate-300 dark:border-slate-800 opacity-50'
+              }">
+              ✓ เป็นเซต (ชัดเจน)
+            </button>
+            <button type="button" ${quizSubmitted ? 'disabled' : ''} onclick="answerWellDefined(${q.id}, false)"
+              class="interactive-btn flex-1 py-2 px-3 rounded-xl text-sm font-semibold border ${
+                !quizSubmitted
+                  ? userChoice === false
+                    ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-500/30'
+                    : 'bg-white dark:bg-[#0B1120] border-slate-300 dark:border-slate-700 hover:border-indigo-400 text-slate-700 dark:text-slate-200'
+                  : !q.isSet
+                  ? 'bg-emerald-600 text-white border-emerald-500'
+                  : userChoice === false
+                  ? 'bg-rose-600 text-white border-rose-500'
+                  : 'bg-white/60 dark:bg-[#0B1120]/60 border-slate-300 dark:border-slate-800 opacity-50'
+              }">
+              ✕ ไม่เป็นเซต (ไม่ชัดเจน)
+            </button>
+          </div>
+          ${
+            quizSubmitted
+              ? `<div class="mt-3 p-3 rounded-xl bg-white/80 dark:bg-[#0B1120]/80 border ${
+                  isCorrect ? 'border-emerald-300 dark:border-emerald-800/80' : 'border-rose-300 dark:border-rose-800/80'
+                } text-xs sm:text-sm leading-relaxed ${
+                  isCorrect ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-800 dark:text-rose-200'
+                }">
+                  <strong>เฉลย: ${q.isSet ? 'เป็นเซต (Well-defined)' : 'ไม่เป็นเซต'}</strong> — ${q.explanation}
+                </div>`
+              : ''
+          }
+        `;
+        grid.appendChild(card);
+      });
+
+      const answeredCount = activeQuizQuestions.filter((q) => quizAnswers[q.id] !== undefined).length;
+      const correctCount = activeQuizQuestions.filter((q) => quizAnswers[q.id] === q.isSet).length;
+      const totalCount = activeQuizQuestions.length;
+      const badge = document.getElementById('quizScoreBadge');
+
+      if (quizSubmitted) {
+        const percent = Math.round((correctCount / totalCount) * 100);
+        badge.textContent = `ได้ ${correctCount} / ${totalCount} คะแนน (${percent}%)`;
+
+        let feedbackTitle = '';
+        let feedbackMsg = '';
+        let bannerColors = '';
+        let retryBtnClass = '';
+
+        if (correctCount < 5) {
+          feedbackTitle = `⚠️ คะแนนยังไม่ถึงเกณฑ์! คุณได้ ${correctCount}/${totalCount} คะแนน (เกณฑ์ผ่านคือ 5/8 คะแนน)`;
+          feedbackMsg = `กรุณากดปุ่ม "ทำใหม่" เพื่อทบทวนและทำแบบทดสอบอีกครั้ง (สามารถอ่านคำอธิบายเฉลยในแต่ละข้อด้านล่างก่อนกดทำใหม่ได้ครับ)`;
+          bannerColors = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 dark:border-rose-500 text-rose-900 dark:text-rose-100 shadow-lg shadow-rose-500/15';
+          retryBtnClass = 'bg-rose-600 hover:bg-rose-500 text-white shadow-md shadow-rose-500/30';
+        } else if (correctCount === totalCount) {
+          feedbackTitle = `🏆 ยอดเยี่ยม! ตรรกะระดับ Compiler สมบูรณ์แบบ (${correctCount}/${totalCount} คะแนน)`;
+          feedbackMsg = 'คุณแยกแยะเงื่อนไขที่ชัดเจน (Well-defined) ออกจากความคลุมเครือได้แม่นยำทุกข้อ พร้อมเขียนเงื่อนไขระบบฐานข้อมูลและเซตแล้ว!';
+          bannerColors = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 dark:border-emerald-600 text-emerald-900 dark:text-emerald-100';
+          retryBtnClass = 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-500/25';
+        } else {
+          feedbackTitle = `🎯 ผ่านเกณฑ์! คุณได้ ${correctCount}/${totalCount} คะแนน`;
+          feedbackMsg = 'คุณเข้าใจหลักการกำหนดขอบเขตของเซตได้ดีมาก ลองตรวจสอบคำอธิบายในข้อที่พลาดด้านล่างหรือกด "ทำใหม่" เพื่อฝึกฝนเพิ่มได้ครับ';
+          bannerColors = 'bg-cyan-50 dark:bg-cyan-950/50 border-cyan-400 dark:border-cyan-600 text-cyan-900 dark:text-cyan-100';
+          retryBtnClass = 'bg-cyan-600 hover:bg-cyan-500 text-white shadow-md shadow-cyan-500/25';
+        }
+
+        summaryBanner.className = `rounded-2xl p-4 sm:p-5 border-2 ${bannerColors} flex flex-col sm:flex-row sm:items-center justify-between gap-4`;
+        summaryBanner.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="font-bold text-base sm:text-lg">${feedbackTitle}</div>
+            <p class="text-xs sm:text-sm opacity-95 leading-relaxed">${feedbackMsg}</p>
+          </div>
+          <div class="flex items-center gap-3 self-start sm:self-center shrink-0">
+            <div class="px-4 py-2 rounded-2xl bg-white dark:bg-[#0B1120] border border-current/25 text-center shadow-sm">
+              <div class="text-[11px] opacity-75">ผลคะแนน</div>
+              <div class="text-xl sm:text-2xl font-bold math-font">${correctCount} / ${totalCount}</div>
+            </div>
+            <button type="button" onclick="resetWellDefinedQuiz()"
+              class="interactive-btn px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap ${retryBtnClass}">
+              🔄 ทำใหม่
+            </button>
+          </div>
+        `;
+        summaryBanner.classList.remove('hidden');
+      } else {
+        badge.textContent = `ตอบแล้ว: ${answeredCount} / ${totalCount} ข้อ`;
+        summaryBanner.classList.add('hidden');
+      }
+    }
+
+    function answerWellDefined(id, choice) {
+      if (quizSubmitted) return;
+      quizAnswers[id] = choice;
+      renderWellDefinedQuiz();
+    }
+
+    function submitWellDefinedQuiz() {
+      quizSubmitted = true;
+      renderWellDefinedQuiz();
+      document.getElementById('quizSummaryBanner').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetWellDefinedQuiz() {
+      quizAnswers = {};
+      quizSubmitted = false;
+      activeQuizQuestions = pickRandomQuestions(wellDefinedQuestionBank, 8);
+      renderWellDefinedQuiz();
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. PART 2: SYMBOLS & VENN-EULER EXPLORER
+    // -----------------------------------------------------------------------
+    const basicSymbols = [
+      {
+        sym: 'U',
+        name: 'เอกภพสัมพัทธ์',
+        eng: 'Universal Set',
+        desc: 'เซตที่กำหนดขอบเขตของสิ่งทั้งหมดที่กำลังพิจารณาในการศึกษาครั้งนั้น ทุกเซตที่กล่าวถึงต้องอยู่ภายใต้ U เสมอ',
+        example: 'U = {0, 1, 2, 3, 4, 5, 6, 7} หรือในทางคอมพิวเตอร์นิยมใช้ N (จำนวนนับ), Z (จำนวนเต็ม), R (จำนวนจริง)'
+      },
+      {
+        sym: '∈ / ∉',
+        name: 'เป็นสมาชิก / ไม่เป็นสมาชิก',
+        eng: 'Element of / Not Element of',
+        desc: 'ใช้ระบุว่าวัตถุหรือข้อมูลตัวหนึ่ง อยู่ในเซต (∈) หรือ ไม่อยู่ในเซต (∉) ซึ่งเป็นพื้นฐานของการตรวจสอบเงื่อนไข True/False',
+        example: 'ถ้า A = {0, 2, 4, 6} จะได้ว่า 2 ∈ A (2 เป็นสมาชิกของ A) แต่ 3 ∉ A (3 ไม่เป็นสมาชิกของ A)'
+      },
+      {
+        sym: 'n(A)',
+        name: 'จำนวนสมาชิกของเซต A',
+        eng: 'Cardinality of Set A',
+        desc: 'บอกจำนวนสมาชิกทั้งหมดที่อยู่ในเซต A โดยมีข้อตกลงสำคัญคือ "ไม่นับสมาชิกที่ซ้ำกัน" และ "ลำดับการเขียนไม่มีผล"',
+        example: 'ถ้า B = {1, 1, 2, 2} จะยุบเหลือ {1, 2} ดังนั้น n(B) = 2 ตัว'
+      },
+      {
+        sym: '∅ หรือ { }',
+        name: 'เซตว่าง',
+        eng: 'Empty Set / Null Set',
+        desc: 'เซตที่ไม่มีสมาชิกอยู่เลยแม้แต่ตัวเดียว มีจำนวนสมาชิกเท่ากับ 0 (จัดเป็นเซตจำกัดชนิดหนึ่ง) ข้อควรระวัง: {∅} ไม่ใช่เซตว่าง เพราะมี ∅ เป็นสมาชิก 1 ตัว',
+        example: 'A = { x ∈ N | x < 1 } = ∅ จะได้ n(A) = 0'
+      },
+      {
+        sym: '⊂ / ⊆',
+        name: 'สับเซต (เซตย่อย)',
+        eng: 'Subset',
+        desc: 'เซต A เป็นสับเซตของเซต B (A ⊆ B) ก็ต่อเมื่อ สมาชิกทุกตัวของเซต A เป็นสมาชิกของเซต B ด้วย (เซตว่างเป็นสับเซตของทุกเซต)',
+        example: 'ถ้า A = {2, 4} และ B = {0, 2, 4, 6} จะได้ว่า A ⊆ B'
+      },
+      {
+        sym: '{ x | เงื่อนไข }',
+        name: 'การเขียนแบบบอกเงื่อนไข',
+        eng: 'Set-Builder Notation',
+        desc: 'ใช้ตัวแปร x แทนสมาชิก ตามด้วยเครื่องหมาย | (อ่านว่า "โดยที่") แล้วระบุสมบัติของสมาชิก เหมาะกับเซตที่มีสมาชิกจำนวนมากหรือเป็นอนันต์',
+        example: 'D = { x ∈ N | x = 2k เมื่อ k ∈ N } แทนเซตของจำนวนนับที่เป็นเลขคู่ {2, 4, 6, 8, ...}'
+      }
+    ];
+
+    let selectedSymbolIdx = 0;
+
+    function renderSymbolCards() {
+      const grid = document.getElementById('symbolCardsGrid');
+      const detailBox = document.getElementById('symbolDetailBox');
+      grid.innerHTML = '';
+
+      basicSymbols.forEach((item, idx) => {
+        const active = idx === selectedSymbolIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          selectedSymbolIdx = idx;
+          renderSymbolCards();
+        };
+        btn.className = `interactive-btn p-4 rounded-2xl border text-center flex flex-col items-center justify-center gap-1.5 ${
+          active
+            ? 'bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-500/30 scale-[1.02]'
+            : 'bg-slate-50 dark:bg-[#1E293B]/60 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }`;
+        btn.innerHTML = `
+          <span class="math-font text-xl sm:text-2xl font-bold">${item.sym}</span>
+          <span class="text-xs font-semibold leading-tight">${item.name}</span>
+        `;
+        grid.appendChild(btn);
+      });
+
+      const current = basicSymbols[selectedSymbolIdx];
+      detailBox.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-700">
+          <div class="flex items-center gap-3">
+            <span class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white math-font text-xl font-bold shadow-sm">${current.sym}</span>
+            <div>
+              <h4 class="font-bold text-lg text-slate-900 dark:text-white">${current.name}</h4>
+              <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium">${current.eng}</p>
+            </div>
+          </div>
+        </div>
+        <p class="mt-3 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">${current.desc}</p>
+        <div class="mt-3 px-4 py-2.5 rounded-xl bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-xs sm:text-sm math-font text-slate-800 dark:text-cyan-300">
+          <strong>ตัวอย่าง:</strong> ${current.example}
+        </div>
+      `;
+    }
+
+    // Explorer Operations Data
+    const explorerOperations = [
+      {
+        id: 'union',
+        label: 'ยูเนียน (A ∪ B)',
+        symbol: 'A ∪ B',
+        title: 'ยูเนียน (Union)',
+        builder: '{ x ∈ U | x ∈ A หรือ x ∈ B }',
+        meaning: 'นำสมาชิกทั้งหมดของเซต A และเซต B มารวมกัน (ถ้ามีสมาชิกซ้ำกันให้นับเพียงครั้งเดียว)',
+        regions: ['onlyA', 'both', 'onlyB'],
+        sql: 'SELECT * FROM A UNION SELECT * FROM B\n-- หรือเงื่อนไข: WHERE in_A OR in_B',
+        logic: 'OR Gate (A + B) — เป็นจริงเมื่อเข้าเงื่อนไขอย่างน้อย 1 ฝั่ง'
+      },
+      {
+        id: 'intersect',
+        label: 'อินเตอร์เซกชัน (A ∩ B)',
+        symbol: 'A ∩ B',
+        title: 'อินเตอร์เซกชัน (Intersection)',
+        builder: '{ x ∈ U | x ∈ A และ x ∈ B }',
+        meaning: 'เลือกเฉพาะสมาชิกที่ซ้ำกัน (อยู่ร่วมกันทั้งในเซต A และเซต B)',
+        regions: ['both'],
+        sql: 'SELECT * FROM A INTERSECT SELECT * FROM B\n-- หรือเงื่อนไข: WHERE in_A AND in_B',
+        logic: 'AND Gate (A · B) — เป็นจริงเฉพาะเมื่อเข้าเงื่อนไขทั้งคู่พร้อมกัน'
+      },
+      {
+        id: 'diffAB',
+        label: 'ผลต่าง (A - B)',
+        symbol: 'A - B',
+        title: 'ผลต่างของเซต (Difference: A ลบ B)',
+        builder: '{ x ∈ U | x ∈ A และ x ∉ B }',
+        meaning: 'เลือกสมาชิกที่อยู่ในเซต A แต่ไม่อยู่ในเซต B (ตัดส่วนที่ซ้ำกับ B ทิ้งไป)',
+        regions: ['onlyA'],
+        sql: 'SELECT * FROM A EXCEPT SELECT * FROM B\n-- หรือเงื่อนไข: WHERE in_A AND NOT in_B',
+        logic: 'A · B\' (AND NOT) — ตรวจสอบว่ามี A โดยต้องไม่มี B'
+      },
+      {
+        id: 'diffBA',
+        label: 'ผลต่าง (B - A)',
+        symbol: 'B - A',
+        title: 'ผลต่างของเซต (Difference: B ลบ A)',
+        builder: '{ x ∈ U | x ∈ B และ x ∉ A }',
+        meaning: 'เลือกสมาชิกที่อยู่ในเซต B แต่ไม่อยู่ในเซต A (สังเกตว่า A - B ≠ B - A)',
+        regions: ['onlyB'],
+        sql: 'SELECT * FROM B EXCEPT SELECT * FROM A\n-- หรือเงื่อนไข: WHERE in_B AND NOT in_A',
+        logic: 'B · A\' (AND NOT) — ตรวจสอบว่ามี B โดยต้องไม่มี A'
+      },
+      {
+        id: 'compA',
+        label: 'คอมพลีเมนต์ (A\')',
+        symbol: 'A\' หรือ Aᶜ',
+        title: 'คอมพลีเมนต์ของเซต A (Complement)',
+        builder: '{ x ∈ U | x ∉ A }',
+        meaning: 'เลือกสมาชิกทั้งหมดในเอกภพสัมพัทธ์ U ที่อยู่นอกวงกลมเซต A',
+        regions: ['onlyB', 'outside'],
+        sql: 'SELECT * FROM U WHERE NOT in_A',
+        logic: 'NOT Gate (Ā) — กลับค่าตรรกะจากจริงเป็นเท็จ จากเท็จเป็นจริง'
+      },
+      {
+        id: 'demorgan',
+        label: 'เดอมอร์แกน (A ∪ B)\'',
+        symbol: '(A ∪ B)\' = A\' ∩ B\'',
+        title: 'คอมพลีเมนต์ของยูเนียน (กฎของเดอมอร์แกน)',
+        builder: '{ x ∈ U | x ∉ A และ x ∉ B }',
+        meaning: 'สมาชิกใน U ที่ไม่อยู่ทั้งใน A และ B (อยู่นอกวงกลมทั้งสองวง) มีค่าเท่ากับ A\' ∩ B\' เสมอ',
+        regions: ['outside'],
+        sql: 'SELECT * FROM U WHERE NOT (in_A OR in_B)\n-- สมมูลกับ: WHERE (NOT in_A) AND (NOT in_B)',
+        logic: 'NOR Gate — สัญญาณออกเป็นจริงเมื่อไม่มีอินพุตใดเข้ามาเลย'
+      },
+      {
+        id: 'disjoint',
+        label: 'เซตไม่มีส่วนร่วม (A ∩ B = ∅)',
+        symbol: 'A ∩ B = ∅',
+        title: 'เซตไม่มีส่วนร่วม (Disjoint Sets)',
+        builder: '{ x ∈ U | x ∈ A และ x ∈ B } = ∅',
+        meaning: 'เซต A และเซต B ไม่มีสมาชิกตัวใดซ้ำกันเลย วงกลมในแผนภาพจึงแยกออกจากกัน',
+        regions: [],
+        disjoint: true,
+        sql: 'SELECT * FROM A INTERSECT SELECT * FROM B\n-- ผลลัพธ์ได้ 0 แถว (Empty Result Set)',
+        logic: 'Mutually Exclusive — สองเหตุการณ์เกิดพร้อมกันไม่ได้'
+      }
+    ];
+
+    let activeExplorerOpId = 'union';
+
+    function renderExplorer() {
+      const btnContainer = document.getElementById('opButtonsContainer');
+      btnContainer.innerHTML = '';
+
+      explorerOperations.forEach((op) => {
+        const isActive = op.id === activeExplorerOpId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          activeExplorerOpId = op.id;
+          renderExplorer();
+        };
+        btn.className = `interactive-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border ${
+          isActive
+            ? 'bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-500/30'
+            : 'bg-slate-50 dark:bg-[#1E293B] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+        }`;
+        btn.textContent = op.label;
+        btnContainer.appendChild(btn);
+      });
+
+      const op = explorerOperations.find((item) => item.id === activeExplorerOpId);
+      const groupOverlapping = document.getElementById('group-overlapping');
+      const groupDisjoint = document.getElementById('group-disjoint');
+
+      if (op.disjoint) {
+        groupOverlapping.classList.add('hidden');
+        groupDisjoint.classList.remove('hidden');
+        document.getElementById('reg-outside').style.fill = '';
+      } else {
+        groupOverlapping.classList.remove('hidden');
+        groupDisjoint.classList.add('hidden');
+
+        const regionIds = ['onlyA', 'both', 'onlyB', 'outside'];
+        regionIds.forEach((rId) => {
+          const el = document.getElementById(`reg-${rId}`);
+          const highlighted = op.regions.includes(rId);
+          if (highlighted) {
+            el.style.fill = rId === 'outside' ? 'rgba(99, 102, 241, 0.25)' : 'rgba(99, 102, 241, 0.45)';
+          } else {
+            el.style.fill = '';
+          }
+        });
+      }
+
+      // Update Info Panel
+      const infoPanel = document.getElementById('explorerInfoPanel');
+      infoPanel.innerHTML = `
+        <div class="p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xl font-bold text-slate-900 dark:text-white">${op.title}</h4>
+            <span class="px-3.5 py-1 rounded-xl bg-indigo-600 text-white math-font font-bold text-base shadow-sm">${op.symbol}</span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">นิยามแบบบอกเงื่อนไข</div>
+            <div class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 math-font text-sm sm:text-base font-semibold text-indigo-700 dark:text-indigo-300">
+              ${op.builder}
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">ความหมายและพื้นที่แรเงา</div>
+            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">${op.meaning}</p>
+          </div>
+
+          <!-- CS Connection Box -->
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+              <span>💻</span> CS Connection : การประยุกต์ใช้ในคอมพิวเตอร์
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              <div class="p-3 rounded-xl bg-slate-900 text-slate-100 text-xs sm:text-sm math-font overflow-x-auto">
+                <div class="text-amber-400 font-bold mb-1">🗄️ ฐานข้อมูล (SQL Query):</div>
+                <pre class="whitespace-pre-wrap leading-relaxed">${op.sql}</pre>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200">
+                <strong>🔌 วงจรดิจิทัล & พีชคณิตบูลีน:</strong> ${op.logic}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectExplorerRegion(region) {
+      const map = {
+        onlyA: 'diffAB',
+        both: 'intersect',
+        onlyB: 'diffBA',
+        outside: 'demorgan'
+      };
+      if (map[region]) {
+        activeExplorerOpId = map[region];
+        renderExplorer();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. PART 3: CUSTOM SET DESIGNER & SIMULATOR
+    // -----------------------------------------------------------------------
+    let simMode = 2; // 2 or 3
+    let currentHighlightRegions = []; // e.g., ['10', '11'] for 2-set or ['100', '110'] for 3-set
+    let currentHighlightTitle = '';
+    let activeCardKey = '';
+    window.simInitialized = false;
+
+    const presets = {
+      basic: {
+        mode: 2,
+        U: '1, 2, 3, 4, 5, 6, 7, 8, 9, 10',
+        nameA: 'เซต A',
+        A: '1, 2, 3, 4, 5',
+        nameB: 'เซต B',
+        B: '4, 5, 6, 7, 8',
+        nameC: 'เซต C',
+        C: '2, 4, 6, 8',
+        isNetflix: false
+      },
+      it_skills: {
+        mode: 2,
+        U: 'ก้อง, แก้ว, เก่ง, กล้า, กิ๊ฟ, กาย, โก้, เกด',
+        nameA: 'เขียน Python ได้',
+        A: 'ก้อง, แก้ว, เก่ง, กล้า',
+        nameB: 'เขียน SQL ได้',
+        B: 'เก่ง, กล้า, กิ๊ฟ, กาย',
+        nameC: 'เขียน Java ได้',
+        C: 'ก้อง, กาย, โก้',
+        isNetflix: false
+      },
+      netflix: {
+        mode: 2,
+        U: 'Inception, Interstellar, Dune, Oppenheimer, Parasite, Batman, Spider-Man, Avatar',
+        nameA: 'หนังที่คุณชอบ (A)',
+        A: 'Inception, Interstellar, Dune, Oppenheimer',
+        nameB: 'หนังที่เพื่อนชอบ (B)',
+        B: 'Interstellar, Dune, Batman, Spider-Man',
+        nameC: 'หนังรางวัลออสการ์ (C)',
+        C: 'Oppenheimer, Parasite',
+        isNetflix: true
+      },
+      three_sets: {
+        mode: 3,
+        U: 'ก้อง, แก้ว, เก่ง, กล้า, กิ๊ฟ, กาย, โก้, เกด',
+        nameA: 'เขียน Python ได้',
+        A: 'ก้อง, แก้ว, เก่ง, กล้า',
+        nameB: 'เขียน SQL ได้',
+        B: 'เก่ง, กล้า, กิ๊ฟ, กาย',
+        nameC: 'เขียน Java ได้',
+        C: 'ก้อง, กาย, โก้',
+        isNetflix: false
+      }
+    };
+
+    let isNetflixPresetActive = false;
+
+    function parseSetInput(str) {
+      if (!str || !str.trim()) return [];
+      const items = str
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+      // Deduplicate preserving insertion order
+      return Array.from(new Set(items));
+    }
+
+    function setSimulatorMode(mode) {
+      simMode = mode;
+      const btn2 = document.getElementById('btnMode2');
+      const btn3 = document.getElementById('btnMode3');
+      const boxC = document.getElementById('boxInputC');
+      const grid = document.getElementById('setsInputGrid');
+      const chip3_1 = document.getElementById('chipExpr3Set');
+      const chip3_2 = document.getElementById('chipExpr3Set2');
+
+      if (mode === 2) {
+        btn2.className = 'interactive-btn px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow';
+        btn3.className = 'interactive-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700';
+        boxC.classList.add('hidden');
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+        chip3_1.classList.add('hidden');
+        chip3_2.classList.add('hidden');
+      } else {
+        btn3.className = 'interactive-btn px-4 py-2 rounded-xl text-sm font-bold bg-purple-600 text-white shadow';
+        btn2.className = 'interactive-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700';
+        boxC.classList.remove('hidden');
+        grid.className = 'grid grid-cols-1 md:grid-cols-3 gap-4';
+        chip3_1.classList.remove('hidden');
+        chip3_2.classList.remove('hidden');
+      }
+
+      clearHighlight();
+      renderSimulator();
+    }
+
+    function loadPreset(key) {
+      const p = presets[key];
+      if (!p) return;
+      isNetflixPresetActive = !!p.isNetflix;
+      document.getElementById('inputU').value = p.U;
+      document.getElementById('nameA').value = p.nameA;
+      document.getElementById('inputA').value = p.A;
+      document.getElementById('nameB').value = p.nameB;
+      document.getElementById('inputB').value = p.B;
+      document.getElementById('nameC').value = p.nameC;
+      document.getElementById('inputC').value = p.C;
+
+      setSimulatorMode(p.mode);
+    }
+
+    function autoSyncUniversalSet() {
+      const uArr = parseSetInput(document.getElementById('inputU').value);
+      const aArr = parseSetInput(document.getElementById('inputA').value);
+      const bArr = parseSetInput(document.getElementById('inputB').value);
+      const cArr = simMode === 3 ? parseSetInput(document.getElementById('inputC').value) : [];
+
+      const combined = Array.from(new Set([...uArr, ...aArr, ...bArr, ...cArr]));
+      document.getElementById('inputU').value = combined.join(', ');
+      renderSimulator();
+    }
+
+    function formatSetDisplay(arr) {
+      if (!arr || arr.length === 0) return '∅ (เซตว่าง)';
+      return `{ ${arr.join(', ')} }`;
+    }
+
+    function clearHighlight() {
+      currentHighlightRegions = [];
+      currentHighlightTitle = '';
+      activeCardKey = '';
+      document.getElementById('activeHighlightLabel').textContent = 'คลิกที่การ์ดผลลัพธ์ด้านขวาเพื่อไฮไลต์พื้นที่คำตอบบนแผนภาพ';
+      updateSvgHighlights();
+      updateResultCardsSelectionUI();
+    }
+
+    function toggleResultCardHighlight(cardKey, regions, labelText) {
+      if (activeCardKey === cardKey) {
+        clearHighlight();
+        return;
+      }
+      activeCardKey = cardKey;
+      highlightRegions(regions, labelText, cardKey);
+    }
+
+    function highlightRegions(regions, labelText, cardKey = '') {
+      currentHighlightRegions = regions;
+      currentHighlightTitle = labelText;
+      activeCardKey = cardKey;
+      document.getElementById('activeHighlightLabel').innerHTML =
+        `กำลังไฮไลต์พื้นที่: <span class="font-bold math-font px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200">${escapeHtml(labelText)}</span>`;
+      updateSvgHighlights();
+      updateResultCardsSelectionUI();
+    }
+
+    function updateResultCardsSelectionUI() {
+      const cards = document.querySelectorAll('.result-op-card');
+      const hasAnySelected = activeCardKey !== '';
+
+      cards.forEach((card) => {
+        const key = card.getAttribute('data-card-key');
+        const badge = card.querySelector('.active-card-badge');
+        const isSelected = hasAnySelected && key === activeCardKey;
+
+        if (isSelected) {
+          card.classList.remove(
+            'bg-slate-50',
+            'dark:bg-[#1E293B]/60',
+            'border-slate-200',
+            'dark:border-slate-700',
+            'opacity-70',
+            'hover:opacity-100'
+          );
+          card.classList.add(
+            'ring-2',
+            'ring-cyan-400',
+            'border-cyan-400',
+            'bg-cyan-50/90',
+            'dark:bg-cyan-950/60',
+            'shadow-[0_0_18px_rgba(34,211,238,0.35)]',
+            'scale-[1.015]',
+            'opacity-100',
+            'z-10'
+          );
+          if (badge) badge.classList.remove('hidden');
+        } else {
+          card.classList.remove(
+            'ring-2',
+            'ring-cyan-400',
+            'border-cyan-400',
+            'bg-cyan-50/90',
+            'dark:bg-cyan-950/60',
+            'shadow-[0_0_18px_rgba(34,211,238,0.35)]',
+            'scale-[1.015]',
+            'z-10'
+          );
+          card.classList.add(
+            'bg-slate-50',
+            'dark:bg-[#1E293B]/60',
+            'border-slate-200',
+            'dark:border-slate-700'
+          );
+          if (hasAnySelected) {
+            card.classList.add('opacity-70', 'hover:opacity-100');
+          } else {
+            card.classList.remove('opacity-70', 'hover:opacity-100');
+            card.classList.add('opacity-100');
+          }
+          if (badge) badge.classList.add('hidden');
+        }
+      });
+    }
+
+    function updateSvgHighlights() {
+      const regionEls = document.querySelectorAll('.sim-region');
+      regionEls.forEach((el) => {
+        const regKey = el.getAttribute('data-region');
+        const isHighlighted = currentHighlightRegions.includes(regKey);
+        if (currentHighlightRegions.length === 0) {
+          el.style.fill = '';
+          el.style.opacity = '1';
+        } else if (isHighlighted) {
+          el.style.fill = regKey.startsWith('0') && ((simMode === 2 && regKey === '00') || (simMode === 3 && regKey === '000'))
+            ? 'rgba(99, 102, 241, 0.25)'
+            : 'rgba(99, 102, 241, 0.45)';
+          el.style.opacity = '1';
+        } else {
+          el.style.fill = '';
+          el.style.opacity = '0.45';
+        }
+      });
+
+      // Highlight text elements matching region
+      const textEls = document.querySelectorAll('.sim-region-text');
+      textEls.forEach((el) => {
+        const regKey = el.getAttribute('data-region');
+        if (currentHighlightRegions.length === 0) {
+          el.style.opacity = '1';
+          el.style.fontWeight = '600';
+        } else if (currentHighlightRegions.includes(regKey)) {
+          el.style.opacity = '1';
+          el.style.fontWeight = '800';
+        } else {
+          el.style.opacity = '0.35';
+          el.style.fontWeight = '400';
+        }
+      });
+    }
+
+    // Helper to wrap SVG text lines nicely inside regions
+    function buildSvgTextLines(items, x, y, maxCharsPerLine = 14, maxLines = 4, lineHeight = 16, fontSize = 12, regKey = '') {
+      if (!items || items.length === 0) return '';
+      const lines = [];
+      let currentLine = '';
+
+      items.forEach((item, idx) => {
+        const token = idx < items.length - 1 ? `${item},` : item;
+        if ((currentLine + ' ' + token).trim().length <= maxCharsPerLine) {
+          currentLine = (currentLine + ' ' + token).trim();
+        } else {
+          if (currentLine) lines.push(currentLine);
+          currentLine = token;
+        }
+      });
+      if (currentLine) lines.push(currentLine);
+
+      let displayLines = lines;
+      if (lines.length > maxLines) {
+        displayLines = lines.slice(0, maxLines - 1);
+        const remainingCount = items.length - displayLines.join(' ').split(',').filter(Boolean).length;
+        displayLines.push(`...(+${Math.max(1, remainingCount)} ตัว)`);
+      }
+
+      const startY = y - ((displayLines.length - 1) * lineHeight) / 2;
+      return displayLines
+        .map(
+          (line, i) =>
+            `<text x="${x}" y="${startY + i * lineHeight}" text-anchor="middle" data-region="${regKey}"
+              class="sim-region-text math-font fill-slate-800 dark:fill-slate-100 pointer-events-none select-none"
+              style="font-size:${fontSize}px; font-weight:600;">${escapeHtml(line)}</text>`
+        )
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderSimulator(preserveHighlight = false) {
+      window.simInitialized = true;
+      if (!preserveHighlight) {
+        currentHighlightRegions = [];
+        currentHighlightTitle = '';
+        activeCardKey = '';
+        document.getElementById('activeHighlightLabel').textContent = 'คลิกที่การ์ดผลลัพธ์ด้านขวาเพื่อไฮไลต์พื้นที่คำตอบบนแผนภาพ';
+      }
+
+      let uArr = parseSetInput(document.getElementById('inputU').value);
+      const aArr = parseSetInput(document.getElementById('inputA').value);
+      const bArr = parseSetInput(document.getElementById('inputB').value);
+      const cArr = simMode === 3 ? parseSetInput(document.getElementById('inputC').value) : [];
+
+      const nameA = document.getElementById('nameA').value.trim() || 'เซต A';
+      const nameB = document.getElementById('nameB').value.trim() || 'เซต B';
+      const nameC = document.getElementById('nameC').value.trim() || 'เซต C';
+
+      // Check if any element in A, B, C is missing from U
+      const uSetCheck = new Set(uArr);
+      const allMemberInputs = Array.from(new Set([...aArr, ...bArr, ...cArr]));
+      const missingInU = allMemberInputs.filter((x) => !uSetCheck.has(x));
+
+      const warningBanner = document.getElementById('uWarningBanner');
+      if (missingInU.length > 0) {
+        warningBanner.classList.remove('hidden');
+        document.getElementById('uWarningText').textContent =
+          `⚠️ พบสมาชิกอยู่นอกเอกภพสัมพัทธ์ U ได้แก่ { ${missingInU.join(', ')} } (ระบบจะรวมเข้าขอบเขตการคำนวณชั่วคราว)`;
+        // Temporarily include in effective U so diagram stays mathematically valid
+        uArr = Array.from(new Set([...uArr, ...missingInU]));
+      } else {
+        warningBanner.classList.add('hidden');
+      }
+
+      const setA = new Set(aArr);
+      const setB = new Set(bArr);
+      const setC = new Set(cArr);
+
+      // Jaccard Similarity Banner (for 2-set comparison)
+      const jaccardBanner = document.getElementById('jaccardBanner');
+      if (simMode === 2 && (isNetflixPresetActive || (aArr.length > 0 && bArr.length > 0))) {
+        const interCount = uArr.filter((x) => setA.has(x) && setB.has(x)).length;
+        const unionCount = uArr.filter((x) => setA.has(x) || setB.has(x)).length;
+        const similarity = unionCount === 0 ? 0 : Math.round((interCount / unionCount) * 100);
+        jaccardBanner.classList.remove('hidden');
+        jaccardBanner.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">🤖</span>
+              <div>
+                <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                  AI Similarity Score (Jaccard Index) ระหว่าง <span class="text-indigo-600 dark:text-indigo-400">${escapeHtml(nameA)}</span> กับ <span class="text-cyan-600 dark:text-cyan-400">${escapeHtml(nameB)}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  คำนวณจากสัดส่วนสมาชิกที่ซ้ำกันหารด้วยสมาชิกทั้งหมด: <span class="math-font font-semibold">n(A ∩ B) / n(A ∪ B) = ${interCount} / ${unionCount}</span>
+                </p>
+              </div>
+            </div>
+            <div class="px-4 py-2 rounded-2xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-700 text-center self-start sm:self-center shadow-sm">
+              <div class="text-xs text-slate-500 dark:text-slate-400">ความคล้ายคลึง</div>
+              <div class="text-xl sm:text-2xl font-bold math-font text-indigo-600 dark:text-indigo-400">${similarity}%</div>
+            </div>
+          </div>
+        `;
+      } else {
+        jaccardBanner.classList.add('hidden');
+      }
+
+      // Partition elements into exact regions
+      if (simMode === 2) {
+        const reg10 = uArr.filter((x) => setA.has(x) && !setB.has(x)); // A - B
+        const reg11 = uArr.filter((x) => setA.has(x) && setB.has(x));  // A ∩ B
+        const reg01 = uArr.filter((x) => !setA.has(x) && setB.has(x)); // B - A
+        const reg00 = uArr.filter((x) => !setA.has(x) && !setB.has(x)); // (A U B)'
+
+        renderSimSvg2Set({ nameA, nameB, uCount: uArr.length, reg10, reg11, reg01, reg00 });
+        renderResultCards2Set({ uArr, aArr, bArr, reg10, reg11, reg01, reg00 });
+      } else {
+        // 3-set 8 regions (bitmask ABC)
+        const regions3 = {
+          '100': uArr.filter((x) => setA.has(x) && !setB.has(x) && !setC.has(x)),
+          '010': uArr.filter((x) => !setA.has(x) && setB.has(x) && !setC.has(x)),
+          '001': uArr.filter((x) => !setA.has(x) && !setB.has(x) && setC.has(x)),
+          '110': uArr.filter((x) => setA.has(x) && setB.has(x) && !setC.has(x)),
+          '101': uArr.filter((x) => setA.has(x) && !setB.has(x) && setC.has(x)),
+          '011': uArr.filter((x) => !setA.has(x) && setB.has(x) && setC.has(x)),
+          '111': uArr.filter((x) => setA.has(x) && setB.has(x) && setC.has(x)),
+          '000': uArr.filter((x) => !setA.has(x) && !setB.has(x) && !setC.has(x)),
+        };
+
+        renderSimSvg3Set({ nameA, nameB, nameC, uCount: uArr.length, regions3 });
+        renderResultCards3Set({ uArr, aArr, bArr, cArr, setA, setB, setC });
+      }
+
+      if (preserveHighlight && currentHighlightRegions.length > 0) {
+        updateSvgHighlights();
+      }
+    }
+
+    function renderSimSvg2Set({ nameA, nameB, uCount, reg10, reg11, reg01, reg00 }) {
+      const container = document.getElementById('simSvgContainer');
+      const outsideText = reg00.length > 0 ? `นอกวง: { ${reg00.join(', ')} }` : 'นอกวง: ∅';
+
+      container.innerHTML = `
+        <svg viewBox="0 0 500 320" class="w-full max-w-xl h-auto select-none">
+          <defs>
+            <clipPath id="simClipA2">
+              <circle cx="195" cy="165" r="95" />
+            </clipPath>
+          </defs>
+
+          <!-- Outside U (00) -->
+          <rect x="10" y="10" width="480" height="300" rx="18" data-region="00"
+            class="sim-region fill-white dark:fill-slate-900 stroke-slate-400 dark:stroke-slate-600" stroke-width="2.5"
+            onclick="highlightRegions(['00'], '(A ∪ B)\'')" />
+
+          <!-- Universal Set Header -->
+          <text x="26" y="36" class="math-font font-bold text-sm fill-slate-700 dark:fill-slate-300 pointer-events-none">
+            U (ทั้งหมด ${uCount} ตัว)
+          </text>
+
+          <!-- Region 10: A - B -->
+          <circle cx="195" cy="165" r="95" data-region="10"
+            class="sim-region fill-indigo-50/70 dark:fill-indigo-950/40"
+            onclick="highlightRegions(['10'], 'A - B')" />
+
+          <!-- Region 01: B - A -->
+          <circle cx="305" cy="165" r="95" data-region="01"
+            class="sim-region fill-cyan-50/70 dark:fill-cyan-950/40"
+            onclick="highlightRegions(['01'], 'B - A')" />
+
+          <!-- Region 11: A ∩ B -->
+          <g clip-path="url(#simClipA2)">
+            <circle cx="305" cy="165" r="95" data-region="11"
+              class="sim-region fill-blue-100/80 dark:fill-blue-900/50"
+              onclick="highlightRegions(['11'], 'A ∩ B')" />
+          </g>
+
+          <!-- Circle Borders -->
+          <circle cx="195" cy="165" r="95" fill="none" stroke="#4f46e5" stroke-width="3" class="pointer-events-none" />
+          <circle cx="305" cy="165" r="95" fill="none" stroke="#0891b2" stroke-width="3" class="pointer-events-none" />
+
+          <!-- Set Titles -->
+          <text x="145" y="60" text-anchor="middle" class="font-bold text-sm fill-indigo-700 dark:fill-indigo-300 pointer-events-none">
+            A: ${escapeHtml(nameA.slice(0, 22))}
+          </text>
+          <text x="355" y="60" text-anchor="middle" class="font-bold text-sm fill-cyan-700 dark:fill-cyan-300 pointer-events-none">
+            B: ${escapeHtml(nameB.slice(0, 22))}
+          </text>
+
+          <!-- Members Text inside each region -->
+          ${buildSvgTextLines(reg10, 145, 165, 13, 5, 17, 12, '10')}
+          ${buildSvgTextLines(reg11, 250, 165, 11, 5, 17, 12, '11')}
+          ${buildSvgTextLines(reg01, 355, 165, 13, 5, 17, 12, '01')}
+
+          <!-- Outside Members Text -->
+          <text x="474" y="294" text-anchor="end" data-region="00"
+            class="sim-region-text math-font text-xs fill-rose-600 dark:fill-rose-400 pointer-events-none" style="font-weight:600;">
+            ${escapeHtml(outsideText.length > 52 ? outsideText.slice(0, 50) + '... }' : outsideText)}
+          </text>
+        </svg>
+      `;
+    }
+
+    function renderSimSvg3Set({ nameA, nameB, nameC, uCount, regions3 }) {
+      const container = document.getElementById('simSvgContainer');
+      const outsideText = regions3['000'].length > 0 ? `นอกวง: { ${regions3['000'].join(', ')} }` : 'นอกวง: ∅';
+
+      // Circle coordinates for 3-set Venn Diagram
+      // A: (210, 145, r=88), B: (290, 145, r=88), C: (250, 215, r=88)
+      container.innerHTML = `
+        <svg viewBox="0 0 500 355" class="w-full max-w-xl h-auto select-none">
+          <defs>
+            <clipPath id="clip3A"><circle cx="210" cy="145" r="88" /></clipPath>
+            <clipPath id="clip3B"><circle cx="290" cy="145" r="88" /></clipPath>
+            <clipPath id="clip3C"><circle cx="250" cy="215" r="88" /></clipPath>
+          </defs>
+
+          <!-- Outside U (000) -->
+          <rect x="10" y="10" width="480" height="335" rx="18" data-region="000"
+            class="sim-region fill-white dark:fill-slate-900 stroke-slate-400 dark:stroke-slate-600" stroke-width="2.5"
+            onclick="highlightRegions(['000'], '(A ∪ B ∪ C)\'')" />
+
+          <text x="26" y="34" class="math-font font-bold text-sm fill-slate-700 dark:fill-slate-300 pointer-events-none">
+            U (ทั้งหมด ${uCount} ตัว)
+          </text>
+
+          <!-- Base Circles: 100, 010, 001 -->
+          <circle cx="210" cy="145" r="88" data-region="100"
+            class="sim-region fill-indigo-50/70 dark:fill-indigo-950/40"
+            onclick="highlightRegions(['100'], 'A - (B ∪ C)')" />
+          <circle cx="290" cy="145" r="88" data-region="010"
+            class="sim-region fill-cyan-50/70 dark:fill-cyan-950/40"
+            onclick="highlightRegions(['010'], 'B - (A ∪ C)')" />
+          <circle cx="250" cy="215" r="88" data-region="001"
+            class="sim-region fill-purple-50/70 dark:fill-purple-950/40"
+            onclick="highlightRegions(['001'], 'C - (A ∪ B)')" />
+
+          <!-- Pairwise Intersections: 110, 101, 011 -->
+          <g clip-path="url(#clip3A)">
+            <circle cx="290" cy="145" r="88" data-region="110"
+              class="sim-region fill-blue-100/75 dark:fill-blue-900/45"
+              onclick="highlightRegions(['110'], '(A ∩ B) - C')" />
+            <circle cx="250" cy="215" r="88" data-region="101"
+              class="sim-region fill-violet-100/75 dark:fill-violet-900/45"
+              onclick="highlightRegions(['101'], '(A ∩ C) - B')" />
+          </g>
+          <g clip-path="url(#clip3B)">
+            <circle cx="250" cy="215" r="88" data-region="011"
+              class="sim-region fill-teal-100/75 dark:fill-teal-900/45"
+              onclick="highlightRegions(['011'], '(B ∩ C) - A')" />
+          </g>
+
+          <!-- Triple Intersection: 111 -->
+          <g clip-path="url(#clip3A)">
+            <g clip-path="url(#clip3B)">
+              <circle cx="250" cy="215" r="88" data-region="111"
+                class="sim-region fill-indigo-200/90 dark:fill-indigo-800/70"
+                onclick="highlightRegions(['111'], 'A ∩ B ∩ C')" />
+            </g>
+          </g>
+
+          <!-- Outlines -->
+          <circle cx="210" cy="145" r="88" fill="none" stroke="#4f46e5" stroke-width="2.5" class="pointer-events-none" />
+          <circle cx="290" cy="145" r="88" fill="none" stroke="#0891b2" stroke-width="2.5" class="pointer-events-none" />
+          <circle cx="250" cy="215" r="88" fill="none" stroke="#9333ea" stroke-width="2.5" class="pointer-events-none" />
+
+          <!-- Labels -->
+          <text x="145" y="52" text-anchor="middle" class="font-bold text-xs fill-indigo-700 dark:fill-indigo-300 pointer-events-none">
+            A: ${escapeHtml(nameA.slice(0, 22))}
+          </text>
+          <text x="355" y="52" text-anchor="middle" class="font-bold text-xs fill-cyan-700 dark:fill-cyan-300 pointer-events-none">
+            B: ${escapeHtml(nameB.slice(0, 22))}
+          </text>
+          <text x="250" y="320" text-anchor="middle" class="font-bold text-xs fill-purple-700 dark:fill-purple-300 pointer-events-none">
+            C: ${escapeHtml(nameC.slice(0, 24))}
+          </text>
+
+          <!-- Region Member Texts -->
+          ${buildSvgTextLines(regions3['100'], 168, 128, 10, 3, 14, 11, '100')}
+          ${buildSvgTextLines(regions3['010'], 332, 128, 10, 3, 14, 11, '010')}
+          ${buildSvgTextLines(regions3['001'], 250, 255, 12, 3, 14, 11, '001')}
+
+          ${buildSvgTextLines(regions3['110'], 250, 118, 8, 2, 13, 11, '110')}
+          ${buildSvgTextLines(regions3['101'], 205, 195, 8, 2, 13, 11, '101')}
+          ${buildSvgTextLines(regions3['011'], 295, 195, 8, 2, 13, 11, '011')}
+
+          ${buildSvgTextLines(regions3['111'], 250, 170, 8, 2, 13, 11, '111')}
+
+          <!-- Outside U text -->
+          <text x="474" y="334" text-anchor="end" data-region="000"
+            class="sim-region-text math-font text-xs fill-rose-600 dark:fill-rose-400 pointer-events-none" style="font-weight:600;">
+            ${escapeHtml(outsideText.length > 48 ? outsideText.slice(0, 46) + '... }' : outsideText)}
+          </text>
+        </svg>
+      `;
+    }
+
+    function renderResultCards2Set({ uArr, aArr, bArr, reg10, reg11, reg01, reg00 }) {
+      const unionArr = uArr.filter((x) => aArr.includes(x) || bArr.includes(x));
+      const compA = uArr.filter((x) => !aArr.includes(x));
+      const compB = uArr.filter((x) => !bArr.includes(x));
+
+      const cardsData = [
+        { title: 'เอกภพสัมพัทธ์', sym: 'U', items: uArr, regions: ['10', '11', '01', '00'], accent: 'slate' },
+        { title: 'เซต A', sym: 'A', items: aArr, regions: ['10', '11'], accent: 'indigo' },
+        { title: 'เซต B', sym: 'B', items: bArr, regions: ['01', '11'], accent: 'cyan' },
+        { title: 'ยูเนียน (รวมทั้งหมด)', sym: 'A ∪ B', items: unionArr, regions: ['10', '11', '01'], accent: 'blue' },
+        { title: 'อินเตอร์เซกชัน (ซ้ำกัน)', sym: 'A ∩ B', items: reg11, regions: ['11'], accent: 'emerald' },
+        { title: 'ผลต่าง A ลบ B', sym: 'A - B', items: reg10, regions: ['10'], accent: 'indigo' },
+        { title: 'ผลต่าง B ลบ A', sym: 'B - A', items: reg01, regions: ['01'], accent: 'cyan' },
+        { title: 'คอมพลีเมนต์ของ A', sym: 'A\'', items: compA, regions: ['01', '00'], accent: 'amber' },
+        { title: 'คอมพลีเมนต์ของ B', sym: 'B\'', items: compB, regions: ['10', '00'], accent: 'amber' },
+        { title: 'อยู่นอกวงทั้งคู่ (เดอมอร์แกน)', sym: '(A ∪ B)\'', items: reg00, regions: ['00'], accent: 'rose' }
+      ];
+
+      renderCardsHtml(cardsData);
+    }
+
+    function renderResultCards3Set({ uArr, aArr, bArr, cArr, setA, setB, setC }) {
+      const unionABC = uArr.filter((x) => setA.has(x) || setB.has(x) || setC.has(x));
+      const interABC = uArr.filter((x) => setA.has(x) && setB.has(x) && setC.has(x));
+      const interAB = uArr.filter((x) => setA.has(x) && setB.has(x));
+      const interAC = uArr.filter((x) => setA.has(x) && setC.has(x));
+      const interBC = uArr.filter((x) => setB.has(x) && setC.has(x));
+      const onlyA = uArr.filter((x) => setA.has(x) && !setB.has(x) && !setC.has(x));
+      const onlyB = uArr.filter((x) => !setA.has(x) && setB.has(x) && !setC.has(x));
+      const onlyC = uArr.filter((x) => !setA.has(x) && !setB.has(x) && setC.has(x));
+      const outsideABC = uArr.filter((x) => !setA.has(x) && !setB.has(x) && !setC.has(x));
+
+      const cardsData = [
+        { title: 'เอกภพสัมพัทธ์', sym: 'U', items: uArr, regions: ['100', '010', '001', '110', '101', '011', '111', '000'], accent: 'slate' },
+        { title: 'รวมทั้ง 3 เซต', sym: 'A ∪ B ∪ C', items: unionABC, regions: ['100', '010', '001', '110', '101', '011', '111'], accent: 'blue' },
+        { title: 'ซ้ำกันทั้ง 3 เซต (ใจกลาง)', sym: 'A ∩ B ∩ C', items: interABC, regions: ['111'], accent: 'emerald' },
+        { title: 'ซ้ำกันระหว่าง A และ B', sym: 'A ∩ B', items: interAB, regions: ['110', '111'], accent: 'indigo' },
+        { title: 'ซ้ำกันระหว่าง A และ C', sym: 'A ∩ C', items: interAC, regions: ['101', '111'], accent: 'purple' },
+        { title: 'ซ้ำกันระหว่าง B และ C', sym: 'B ∩ C', items: interBC, regions: ['011', '111'], accent: 'cyan' },
+        { title: 'อยู่เฉพาะใน A เท่านั้น', sym: 'A - (B ∪ C)', items: onlyA, regions: ['100'], accent: 'indigo' },
+        { title: 'อยู่เฉพาะใน B เท่านั้น', sym: 'B - (A ∪ C)', items: onlyB, regions: ['010'], accent: 'cyan' },
+        { title: 'อยู่เฉพาะใน C เท่านั้น', sym: 'C - (A ∪ B)', items: onlyC, regions: ['001'], accent: 'purple' },
+        { title: 'อยู่นอกวงกลมทั้ง 3 เซต', sym: '(A ∪ B ∪ C)\'', items: outsideABC, regions: ['000'], accent: 'rose' }
+      ];
+
+      renderCardsHtml(cardsData);
+    }
+
+    function renderCardsHtml(cardsData) {
+      const grid = document.getElementById('resultsCardsGrid');
+      grid.innerHTML = '';
+
+      cardsData.forEach((c) => {
+        const cardKey = c.sym;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.setAttribute('data-card-key', cardKey);
+        card.onclick = () => toggleResultCardHighlight(cardKey, c.regions, c.sym);
+        card.className =
+          'result-op-card interactive-card text-left p-4 rounded-2xl bg-slate-50 dark:bg-[#1E293B]/60 hover:bg-indigo-50/70 dark:hover:bg-indigo-950/50 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 flex flex-col justify-between gap-2 group cursor-pointer transition-all duration-200';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="math-font font-bold text-sm sm:text-base text-indigo-700 dark:text-cyan-300 group-hover:text-indigo-500 dark:group-hover:text-cyan-200 transition">
+                ${escapeHtml(c.sym)}
+              </span>
+              <span class="active-card-badge hidden inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/60 text-cyan-700 dark:text-cyan-300 text-[11px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
+                <span>กำลังเลือกแสดงผล</span>
+              </span>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 math-font text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">
+              n = ${c.items.length}
+            </span>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(c.title)}</div>
+          <div class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0B1120] border border-slate-200/80 dark:border-slate-700/80 math-font text-xs sm:text-sm text-slate-800 dark:text-slate-200 break-words">
+            ${escapeHtml(formatSetDisplay(c.items))}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      updateResultCardsSelectionUI();
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. CUSTOM SET EXPRESSION EVALUATOR (Recursive Descent Parser)
+    // -----------------------------------------------------------------------
+    function setExprAndRun(expr) {
+      document.getElementById('customExprInput').value = expr;
+      evaluateCustomExpression();
+    }
+
+    function evaluateCustomExpression() {
+      const rawExpr = document.getElementById('customExprInput').value.trim();
+      const resultBox = document.getElementById('customExprResult');
+      if (!rawExpr) {
+        resultBox.classList.add('hidden');
+        return;
+      }
+
+      // Prepare current sets
+      let uArr = parseSetInput(document.getElementById('inputU').value);
+      const aArr = parseSetInput(document.getElementById('inputA').value);
+      const bArr = parseSetInput(document.getElementById('inputB').value);
+      const cArr = simMode === 3 ? parseSetInput(document.getElementById('inputC').value) : [];
+      uArr = Array.from(new Set([...uArr, ...aArr, ...bArr, ...cArr]));
+
+      const setsMap = {
+        U: new Set(uArr),
+        A: new Set(aArr),
+        B: new Set(bArr),
+        C: new Set(cArr)
+      };
+
+      try {
+        const resultSet = parseAndEvalSetExpr(rawExpr, setsMap);
+        const resultArr = uArr.filter((x) => resultSet.has(x));
+
+        // Determine matching SVG regions for highlight
+        const matchingRegions = [];
+        if (simMode === 2) {
+          const allRegs = ['10', '11', '01', '00'];
+          allRegs.forEach((rk) => {
+            const inA = rk[0] === '1';
+            const inB = rk[1] === '1';
+            const subSets = {
+              U: new Set(['t']),
+              A: inA ? new Set(['t']) : new Set(),
+              B: inB ? new Set(['t']) : new Set(),
+              C: new Set()
+            };
+            if (parseAndEvalSetExpr(rawExpr, subSets).has('t')) {
+              matchingRegions.push(rk);
+            }
+          });
+        } else {
+          const allRegs3 = ['100', '010', '001', '110', '101', '011', '111', '000'];
+          allRegs3.forEach((rk) => {
+            const inA = rk[0] === '1';
+            const inB = rk[1] === '1';
+            const inC = rk[2] === '1';
+            const subSets = {
+              U: new Set(['t']),
+              A: inA ? new Set(['t']) : new Set(),
+              B: inB ? new Set(['t']) : new Set(),
+              C: inC ? new Set(['t']) : new Set()
+            };
+            if (parseAndEvalSetExpr(rawExpr, subSets).has('t')) {
+              matchingRegions.push(rk);
+            }
+          });
+        }
+
+        highlightRegions(matchingRegions, rawExpr, rawExpr);
+
+        resultBox.classList.remove('hidden');
+        resultBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-indigo-700 dark:text-indigo-300 math-font">ผลลัพธ์ของ ${escapeHtml(rawExpr)} :</span>
+            <span class="px-2.5 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 math-font text-xs font-bold">
+              จำนวนสมาชิก n = ${resultArr.length}
+            </span>
+          </div>
+          <div class="math-font font-semibold text-slate-900 dark:text-white pt-1 break-words">
+            = ${escapeHtml(formatSetDisplay(resultArr))}
+          </div>
+        `;
+      } catch (err) {
+        resultBox.classList.remove('hidden');
+        resultBox.innerHTML = `
+          <div class="text-rose-600 dark:text-rose-400 font-semibold">
+            ⚠️ รูปแบบนิพจน์ไม่ถูกต้อง: ${escapeHtml(err.message)} (ลองใช้ตัวแปร A, B${simMode === 3 ? ', C' : ''}, U และตัวดำเนินการ U, n, -, ')
+          </div>
+        `;
+      }
+    }
+
+    // Tokenizer & Recursive Descent Parser for Set Expressions
+    // Supports: A, B, C, U, (, ), ' (postfix complement), n / ∩ (intersection), U / ∪ (union), - / \ (difference)
+    function parseAndEvalSetExpr(expr, setsMap) {
+      const tokens = [];
+      let i = 0;
+      while (i < expr.length) {
+        const ch = expr[i];
+        if (/\s/.test(ch)) {
+          i++;
+          continue;
+        }
+        if (ch === '(' || ch === ')') {
+          tokens.push({ type: ch, val: ch });
+          i++;
+        } else if (ch === "'" || ch === '’') {
+          tokens.push({ type: 'COMP', val: "'" });
+          i++;
+        } else if (ch === '∩' || ch === 'n' || ch === '&' || ch === '^') {
+          tokens.push({ type: 'OP', val: 'INTERSECT' });
+          i++;
+        } else if (ch === '∪' || ch === '|' || ch === '+') {
+          tokens.push({ type: 'OP', val: 'UNION' });
+          i++;
+        } else if (ch === '-' || ch === '\\') {
+          tokens.push({ type: 'OP', val: 'DIFF' });
+          i++;
+        } else if (ch === 'U' || ch === 'u') {
+          // Determine if U is Universal Set operand or Union binary operator
+          const prev = tokens[tokens.length - 1];
+          const isOperandPosition = !prev || prev.type === '(' || prev.type === 'OP';
+          if (isOperandPosition) {
+            tokens.push({ type: 'VAR', val: 'U' });
+          } else {
+            tokens.push({ type: 'OP', val: 'UNION' });
+          }
+          i++;
+        } else if (/[ABCabc]/.test(ch)) {
+          const upper = ch.toUpperCase();
+          if (upper === 'C' && simMode === 2) {
+            throw new Error('โหมด 2 เซตไม่มีตัวแปร C (กรุณาสลับเป็นโหมด 3 เซตก่อน)');
+          }
+          tokens.push({ type: 'VAR', val: upper });
+          i++;
+        } else {
+          throw new Error(`ไม่รู้จักสัญลักษณ์ "${ch}"`);
+        }
+      }
+
+      if (tokens.length === 0) throw new Error('กรุณากรอกนิพจน์');
+
+      let pos = 0;
+
+      // Precedence:
+      // 1. Primary: VAR or ( Expr )
+      // 2. Postfix: ' (Complement)
+      // 3. Binary: INTERSECT, UNION, DIFF (left-to-right, matching textbook rule 3)
+      function parseExpr() {
+        let left = parsePostfix();
+        while (pos < tokens.length && tokens[pos].type === 'OP') {
+          const op = tokens[pos].val;
+          pos++;
+          const right = parsePostfix();
+          left = applyBinaryOp(op, left, right);
+        }
+        return left;
+      }
+
+      function parsePostfix() {
+        let base = parsePrimary();
+        while (pos < tokens.length && tokens[pos].type === 'COMP') {
+          pos++;
+          base = applyComplement(base, setsMap.U);
+        }
+        return base;
+      }
+
+      function parsePrimary() {
+        if (pos >= tokens.length) throw new Error('นิพจน์ไม่สมบูรณ์');
+        const tok = tokens[pos];
+        if (tok.type === 'VAR') {
+          pos++;
+          return new Set(setsMap[tok.val]);
+        }
+        if (tok.type === '(') {
+          pos++;
+          const inner = parseExpr();
+          if (pos >= tokens.length || tokens[pos].type !== ')') {
+            throw new Error('ขาดเครื่องหมายวงเล็บปิด )');
+          }
+          pos++;
+          return inner;
+        }
+        throw new Error(`ลำดับเครื่องหมายไม่ถูกต้องบริเวณ "${tok.val}"`);
+      }
+
+      function applyComplement(s, uSet) {
+        const res = new Set();
+        uSet.forEach((x) => {
+          if (!s.has(x)) res.add(x);
+        });
+        return res;
+      }
+
+      function applyBinaryOp(op, s1, s2) {
+        const res = new Set();
+        if (op === 'UNION') {
+          s1.forEach((x) => res.add(x));
+          s2.forEach((x) => res.add(x));
+        } else if (op === 'INTERSECT') {
+          s1.forEach((x) => {
+            if (s2.has(x)) res.add(x);
+          });
+        } else if (op === 'DIFF') {
+          s1.forEach((x) => {
+            if (!s2.has(x)) res.add(x);
+          });
+        }
+        return res;
+      }
+
+      const finalResult = parseExpr();
+      if (pos < tokens.length) {
+        throw new Error(`พบเครื่องหมายเกินบริเวณ "${tokens[pos].val}"`);
+      }
+      return finalResult;
+    }
+
+    // -----------------------------------------------------------------------
+    // INITIALIZE ALL SECTIONS ON LOAD
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      updateThemeUI();
+      activeQuizQuestions = pickRandomQuestions(wellDefinedQuestionBank, 8);
+      renderWellDefinedQuiz();
+      renderSymbolCards();
+      renderExplorer();
+      renderSimulator();
+    });
+  </script>
+</body>
+</html>
